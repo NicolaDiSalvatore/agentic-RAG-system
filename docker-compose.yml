@@ -1,4 +1,4 @@
-# Development stack. For a public deployment use docker-compose.prod.yml.
+# Development stack. Ports bind to loopback only; not meant for public deployment.
 x-app-env: &app-env
   LLM_PROVIDER: ${LLM_PROVIDER:-groq}
   QDRANT_URL: http://qdrant:6333

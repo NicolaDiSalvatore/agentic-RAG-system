@@ -12,14 +12,11 @@ one process can open it.
 
 import argparse
 import json
-import random
-import re
 import statistics
 from pathlib import Path
 
-import pandas as pd
-
 from src.config import PROJECT_ROOT, settings
+from src.evaluation.retrieval_gate import first_hit_rank, load_questions, normalize, summarize
 from src.graph.nodes import _get_retriever, _rerank
 from src.indexing.build_index import active_index_version
 
@@ -71,28 +68,6 @@ OFF_TOPIC_QUESTIONS = [
 THRESHOLDS = [round(0.20 + 0.05 * step, 2) for step in range(11)]
 
 
-def _normalize(text: str) -> str:
-    return re.sub(r"\s+", " ", text).strip().lower()
-
-
-def _first_hit_rank(hits: list, passage: str) -> int | None:
-    """Return the 1-based rank of the first hit containing the labeled passage."""
-    for rank, hit in enumerate(hits, start=1):
-        if passage in _normalize(hit.node.get_content()):
-            return rank
-    return None
-
-
-def _summarize(ranks: list[int | None], total: int) -> dict[str, float]:
-    found = [rank for rank in ranks if rank is not None]
-    return {
-        "hit_at_1": round(sum(rank <= 1 for rank in found) / total, 3),
-        "hit_at_3": round(sum(rank <= 3 for rank in found) / total, 3),
-        "hit_at_8": round(sum(rank <= 8 for rank in found) / total, 3),
-        "mrr": round(sum(1 / rank for rank in found) / total, 3),
-    }
-
-
 def _percentiles(scores: list[float]) -> dict[str, float]:
     cuts = statistics.quantiles(scores, n=20)
     return {
@@ -111,10 +86,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=PROJECT_ROOT / ".cache" / "eval" / "evidence.json")
     args = parser.parse_args()
 
-    questions = pd.read_parquet(PROJECT_ROOT / "data" / "questions.parquet")
-    rows = questions.to_dict("records")
-    random.Random(args.seed).shuffle(rows)
-    rows = rows[: args.sample]
+    rows = load_questions(args.sample, args.seed)
 
     retriever = _get_retriever(settings.auth_tenant_id, ["public"])
     ranks: dict[str, list[int | None]] = {
@@ -131,17 +103,17 @@ def main() -> None:
 
     for index, row in enumerate(rows, start=1):
         question = str(row["Question"])
-        passage = _normalize(str(row["Chunk Must Contain"]))
+        passage = normalize(str(row["Chunk Must Contain"]))
         served = retriever.retrieve(question)
-        rank = _first_hit_rank(served, passage)
+        rank = first_hit_rank(served, passage)
         ranks["served"].append(rank)
         # Named explicitly, so this stays a real hybrid baseline on any profile.
         hybrid = retriever.retrieve(question, ranking="rrf")
-        ranks["hybrid_rrf"].append(_first_hit_rank(hybrid, passage))
+        ranks["hybrid_rrf"].append(first_hit_rank(hybrid, passage))
         if settings.enable_reranker:
-            ranks["hybrid_reranked"].append(_first_hit_rank(_rerank(hybrid, question), passage))
-        ranks["dense_only"].append(_first_hit_rank(retriever._dense.retrieve(question), passage))
-        ranks["bm25_only"].append(_first_hit_rank(retriever._sparse.retrieve(question), passage))
+            ranks["hybrid_reranked"].append(first_hit_rank(_rerank(hybrid, question), passage))
+        ranks["dense_only"].append(first_hit_rank(retriever._dense.retrieve(question), passage))
+        ranks["bm25_only"].append(first_hit_rank(retriever._sparse.retrieve(question), passage))
         score = served[0].top_dense_score if served else None
         if score is not None:
             on_topic.append(score)
@@ -166,7 +138,7 @@ def main() -> None:
         "seed": args.seed,
         "top_k": settings.top_k_dense,
         "served_ranking": settings.retrieval_ranking,
-        "retrieval": {name: _summarize(found, len(rows)) for name, found in ranks.items()},
+        "retrieval": {name: summarize(found, len(rows)) for name, found in ranks.items()},
         "top_dense_score": {
             "on_topic": _percentiles(on_topic),
             "on_topic_passage_found": _percentiles(on_topic_found),

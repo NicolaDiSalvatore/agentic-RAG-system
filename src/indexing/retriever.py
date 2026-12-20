@@ -83,6 +83,17 @@ class HybridRetriever:
         ]
 
 
+def build_bm25_retriever(nodes: list[BaseNode]) -> BM25Retriever:
+    """Build the BM25 retriever used for serving and for the CI retrieval gate.
+
+    BM25 is rebuilt per process (the module-level retriever cache in nodes.py
+    means this happens once per identity). It cannot be cached to disk: the
+    default PyStemmer english stemmer is not picklable, so a pickled retriever
+    cannot be byte-serialized/reloaded.
+    """
+    return BM25Retriever.from_defaults(nodes=nodes, similarity_top_k=settings.top_k_sparse)
+
+
 def build_hybrid_retriever(
     index: VectorStoreIndex,
     nodes: list[BaseNode],
@@ -118,17 +129,9 @@ def build_hybrid_retriever(
         dense_kwargs["filters"] = MetadataFilters(filters=filters)
     dense_retriever = index.as_retriever(**dense_kwargs)
 
-    # BM25 is rebuilt per process (the module-level retriever cache in
-    # nodes.py means this happens once per identity). It cannot be cached to
-    # disk: the default PyStemmer english stemmer is not picklable, so a
-    # pickled retriever cannot be byte-serialized/reloaded.
-    bm25_retriever = BM25Retriever.from_defaults(
-        nodes=nodes, similarity_top_k=settings.top_k_sparse
-    )
-
     return HybridRetriever(
         dense_retriever,
-        bm25_retriever,
+        build_bm25_retriever(nodes),
         settings.top_k_dense,
         ranking=settings.retrieval_ranking,
     )

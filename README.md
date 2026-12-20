@@ -141,6 +141,13 @@ demos. See [docs/running.md](./docs/running.md).
 ```bash
 pip install -e '.[dev]'
 ruff check src tests && mypy src && pytest -q
+python -m src.evaluation.retrieval_gate         # BM25 regression gate, no LLM calls
 python -m src.evaluation.run_eval --limit 10 --max-workers 1    # RAGAS smoke test
 python -m scripts.calibrate_evidence --sample 300               # retrieval, no LLM calls
 ```
+
+CI runs the retrieval gate on every push and pull request. It indexes the full corpus,
+scores BM25 on the 300 questions from the table above, and fails if a metric falls below
+its floor in [retrieval_floors.json](./src/evaluation/retrieval_floors.json), set about one
+percentage point under the measured scores. It does not cover dense retrieval, the
+reranker or answer quality, which still need the manual commands above.
