@@ -56,6 +56,26 @@ weak evidence, uses two. Provider retries can add attempts, up to six per query.
 LLM is available or the daily budget is spent, the service quotes the retrieved passages
 with citations. If no permitted passage is found, it refuses to answer.
 
+## Latency and cost
+
+Measured on 2026-12-20 with 20 GutenQA questions, run one at a time on a laptop (Ryzen 7
+5825U, 16 GB RAM, no GPU) with the default `laptop` profile, embedded Qdrant and
+`openai/gpt-oss-120b` on Groq:
+
+| Starting route | Answered | Median latency | Slowest answer | Mean tokens (in + out) | Cost per 1,000 answers |
+|---|---|---|---|---|---|
+| Simple (one LLM call) | 10 of 10 | 2.4 s | 4.0 s | 1,559 + 170 | $0.64 |
+| Complex (two LLM calls) | 9 of 10 | 4.7 s | 5.3 s | 1,908 + 618 | $1.07 |
+
+One complex question timed out after 48.6 s because both LLM attempts hung. It counts in the
+median latency but not in the tokens or cost. In the answered queries, retrieval took
+about two thirds of the time.
+
+Cost is the equivalent at [Groq's list prices](https://console.groq.com/docs/models) on that
+date ($0.33 in and $0.71 out per million tokens), without the cached-input discount.
+Latency excludes index loading and HTTP overhead. Twenty questions are too few for a
+reliable p95 or failure rate.
+
 ## Quick start
 
 Requires Python 3.12+. Download `GutenQA.parquet`, `gutenqa_chunks.parquet` and
@@ -143,6 +163,7 @@ pip install -e '.[dev]'
 ruff check src tests && mypy src && pytest -q
 python -m src.evaluation.retrieval_gate         # BM25 regression gate, no LLM calls
 python -m src.evaluation.run_eval --limit 10 --max-workers 1    # RAGAS smoke test
+python -m scripts.benchmark --questions 20       # latency and cost, real LLM calls
 python -m scripts.calibrate_evidence --sample 300               # retrieval, no LLM calls
 ```
 
