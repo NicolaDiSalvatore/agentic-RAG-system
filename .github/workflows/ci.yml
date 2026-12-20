@@ -21,3 +21,21 @@ jobs:
           pytest -q --tb=short -rfE | tee pytest.log || status=$?
           grep -E '^(FAILED|ERROR) ' pytest.log | sed 's/^/::error::/' || true
           exit ${status:-0}
+      - uses: actions/cache@v4
+        id: dataset
+        with:
+          path: data/*.parquet
+          key: gutenqa-5f0f6f10d92a819f8efac7c10c0c983033bbe430
+      - name: Download the pinned GutenQA dataset
+        if: steps.dataset.outputs.cache-hit != 'true'
+        run: |
+          base=https://huggingface.co/datasets/LumberChunker/GutenQA/resolve/5f0f6f10d92a819f8efac7c10c0c983033bbe430
+          for file in gutenqa_chunks.parquet questions.parquet; do
+            curl -fsSL --retry 5 --retry-all-errors -o "data/$file" "$base/$file"
+          done
+          sha256sum -c - <<'EOF'
+          ee544a9c7e046464c3ff9329b33e848a9d7a29d7936d4cff92ed1b984549397d  data/gutenqa_chunks.parquet
+          7d5b9ab95cfd78afa606e77c84d67ff12f0235978d9ab9b03f483af7952ff516  data/questions.parquet
+          EOF
+      - name: Block retrieval regressions
+        run: python -m src.evaluation.retrieval_gate
