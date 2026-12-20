@@ -1,5 +1,7 @@
 """Failure injection for the LLM layer: no test here calls a real provider."""
 
+import socketserver
+import threading
 import time
 from unittest.mock import MagicMock, patch
 
@@ -127,6 +129,61 @@ def test_attempt_timeout_is_capped_by_the_remaining_deadline(two_targets):
     with request_scope(_context(seconds=5.0)):
         _generate(providers)
     assert providers.timeouts[0] <= 5.0
+
+
+class _Trickle(socketserver.BaseRequestHandler):
+    """Send one byte at a time, so no single network read ever times out."""
+
+    def handle(self):
+        self.request.recv(65536)
+        try:
+            self.request.sendall(
+                b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+                b"Transfer-Encoding: chunked\r\n\r\n"
+            )
+            for _ in range(50):
+                self.request.sendall(b"1\r\n \r\n")
+                time.sleep(0.1)
+        except OSError:
+            pass  # The client gave up, as it should.
+
+
+def test_attempt_limit_covers_the_whole_call(monkeypatch):
+    class Server(socketserver.ThreadingTCPServer):
+        daemon_threads = True
+
+    with Server(("127.0.0.1", 0), _Trickle) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        monkeypatch.setenv("GROQ_API_BASE", f"http://127.0.0.1:{server.server_address[1]}")
+        monkeypatch.setattr(settings, "groq_api_key", "fake")
+        monkeypatch.setattr(settings, "llm_attempt_timeout_seconds", 0.5)
+        monkeypatch.setattr(llm, "llm_targets", lambda: [PRIMARY, BACKUP])
+        llm._get_chat_model.cache_clear()
+        try:
+            for target in (PRIMARY, BACKUP):  # Client setup is not part of the limit.
+                llm._get_chat_model(target.provider, target.model)
+            context = _context()
+            started = time.monotonic()
+            with request_scope(context), pytest.raises(LLMUnavailable) as caught:
+                generate_answer("q", None)
+            elapsed = time.monotonic() - started
+        finally:
+            llm._get_chat_model.cache_clear()
+            server.shutdown()
+    assert caught.value.reason == "all_providers_failed"
+    assert context.llm_calls == 2
+    assert elapsed < 4.0  # Two 0.5 s attempts; the server alone would take 10 s.
+
+
+@pytest.mark.parametrize("build", [llm.build_rag_chain, llm.build_partial_answer_chain])
+@pytest.mark.parametrize("limit,connect", [(12.0, 5.0), (3.0, 3.0)])
+def test_attempt_timeout_keeps_the_shorter_connect_limit(monkeypatch, build, limit, connect):
+    model = MagicMock()
+    monkeypatch.setattr(llm, "_get_chat_model", lambda provider, name: model)
+    monkeypatch.setattr(settings, "llm_connect_timeout_seconds", 5.0)
+    build(PRIMARY, limit)
+    timeout = model.bind.call_args.kwargs["timeout"]
+    assert (timeout.connect, timeout.read) == (connect, limit)
 
 
 def test_permanent_error_does_not_retry(two_targets):

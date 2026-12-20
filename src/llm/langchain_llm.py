@@ -1,12 +1,15 @@
 """Wrap configured LLM providers using LangChain + LCEL prompt composition."""
 
+import contextvars
 import logging
 import random
 import re
 import ssl
+import threading
 import time
 import unicodedata
 from collections.abc import Callable
+from concurrent.futures import Future
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any
@@ -162,6 +165,16 @@ def llm_targets() -> list[LLMTarget]:
     return targets
 
 
+def _http_timeout(seconds: float) -> httpx.Timeout:
+    """Limit each network phase to ``seconds``, and connecting to less.
+
+    A bare number passed per call would replace the shorter connect limit too.
+    That matters because every address behind a hostname gets the full connect
+    limit in turn, and Groq has two.
+    """
+    return httpx.Timeout(seconds, connect=min(settings.llm_connect_timeout_seconds, seconds))
+
+
 @lru_cache(maxsize=8)
 def _get_chat_model(provider: str, model: str) -> ChatGroq | ChatOpenAI:
     """Build a configured chat client for one target once and reuse it.
@@ -178,9 +191,7 @@ def _get_chat_model(provider: str, model: str) -> ChatGroq | ChatOpenAI:
     Returns:
         A cached provider client bound to ``model``.
     """
-    timeout = httpx.Timeout(
-        settings.llm_attempt_timeout_seconds, connect=settings.llm_connect_timeout_seconds
-    )
+    timeout = _http_timeout(settings.llm_attempt_timeout_seconds)
     http_client = httpx.Client(
         verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT), timeout=timeout
     )
@@ -269,7 +280,8 @@ def build_rag_chain(target: LLMTarget, timeout: float) -> _PromptedModel:
         An object whose ``invoke`` fills the prompt and calls the model.
     """
     return _PromptedModel(
-        _RAG_TEMPLATE, _get_chat_model(target.provider, target.model).bind(timeout=timeout)
+        _RAG_TEMPLATE,
+        _get_chat_model(target.provider, target.model).bind(timeout=_http_timeout(timeout)),
     )
 
 
@@ -288,7 +300,8 @@ def build_partial_answer_chain(target: LLMTarget, timeout: float) -> _PromptedMo
         An object whose ``invoke`` fills the prompt and calls the model.
     """
     return _PromptedModel(
-        _PARTIAL_TEMPLATE, _get_chat_model(target.provider, target.model).bind(timeout=timeout)
+        _PARTIAL_TEMPLATE,
+        _get_chat_model(target.provider, target.model).bind(timeout=_http_timeout(timeout)),
     )
 
 
@@ -733,6 +746,27 @@ def _attempt_timeout(context: RequestContext | None) -> float:
     return min(settings.llm_attempt_timeout_seconds, remaining)
 
 
+def _call_within(seconds: float, call: Callable[[], Any]) -> Any:
+    """Run ``call``, raising ``TimeoutError`` once ``seconds`` have passed.
+
+    httpx limits each network phase separately, so a call can outlast its timeout
+    by connecting slowly or by receiving its response in small pieces. Python
+    cannot stop a blocked thread, so a late call is abandoned: its result, and any
+    tokens it used, are ignored. The thread is a daemon so it cannot delay exit.
+    """
+    future: Future = Future()
+    context = contextvars.copy_context()  # Keeps the request and its trace active.
+
+    def work() -> None:
+        try:
+            future.set_result(context.run(call))
+        except BaseException as exc:  # noqa: BLE001 - re-raised in the caller
+            future.set_exception(exc)
+
+    threading.Thread(target=work, name="rag-llm-call", daemon=True).start()
+    return future.result(timeout=seconds)
+
+
 def _invoke_with_fallback(
     build_chain: Callable[[LLMTarget, float], Any], inputs: dict, role: str
 ) -> str:
@@ -781,7 +815,8 @@ def _invoke_with_fallback(
                 context.llm_calls += 1
             started = time.monotonic()
             try:
-                result = build_chain(target, timeout).invoke(inputs, config=config)
+                chain = build_chain(target, timeout)
+                result = _call_within(timeout, lambda: chain.invoke(inputs, config=config))
             except Exception as exc:
                 kind = classify_error(exc)
                 if kind == UNKNOWN:
