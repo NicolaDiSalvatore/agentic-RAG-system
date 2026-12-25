@@ -6,6 +6,8 @@ Users
 *.md
 !README.md
 !docs/running.md
+!demo/README.md
+!demo/requirements.txt
 __pycache__/
 .idea
 .mypy_cache/
