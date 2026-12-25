@@ -7,6 +7,8 @@ LlamaIndex, LangChain, LangGraph, FastAPI and Qdrant.
 **[Try the live demo](https://huggingface.co/spaces/NicolaDiSalvatore/ask-classic-books)**: ask questions about 99 classic books.
 The first visit after a quiet spell can take a minute or more to load.
 
+![A question about Alice in Wonderland gets an answer with its source, and the source passage is opened](./assets/demo.gif)
+
 
 ## Architecture
 
