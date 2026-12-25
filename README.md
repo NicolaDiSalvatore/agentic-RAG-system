@@ -138,7 +138,8 @@ questions an hour per visitor and 30 in total (`DEMO_QUESTIONS_PER_VISITOR` and
 `DEMO_QUESTIONS_TOTAL`), and always turns Langfuse off.
 
 To publish it, `python -m demo.build_space` (in the main environment) writes two folders
-without uploading anything. Upload `.cache/space/index` as a Hugging Face dataset and
+without uploading anything. The index copy leaves out *The Romance of Lust*, a sexually
+explicit novel, so the public demo covers 99 books; a local run uses your full index. Upload `.cache/space/index` as a Hugging Face dataset and
 `.cache/space/app` as the Space. Then set `INDEX_REPO` as a Space variable and
 `GROQ_API_KEY` as a Space secret. `.env` is never copied, and the build stops if a file in
 the app folder looks like it contains a key.

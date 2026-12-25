@@ -8,8 +8,11 @@ and the app folder is rejected if anything in it looks like a key.
 """
 
 import json
+import pickle
 import re
 import shutil
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 from src.config import PROJECT_ROOT
@@ -26,6 +29,8 @@ APP_FILES = {
     "LICENSE": "LICENSE",
 }
 SKIPPED_PACKAGES = {"api", "evaluation"}
+# Sexually explicit, and the public demo quotes passages word for word.
+EXCLUDED_BOOKS = {"The_Romance_of_Lust_-_Anonymous"}
 KEY_PATTERN = re.compile(r"\b(gsk_|hf_|[sp]k-lf-|sk-)[A-Za-z0-9_-]{16,}")
 
 
@@ -59,8 +64,27 @@ def build_app(root: Path, target: Path) -> None:
         raise SystemExit(f"Refusing to build: possible keys in {', '.join(leaks)}")
 
 
+def remove_books(storage: Path, books: set[str]) -> int:
+    """Delete every passage of ``books`` from a storage copy and count the rest."""
+    with closing(sqlite3.connect(storage)) as database:
+        found = {}
+        # Qdrant's local mode pickles each point; this is our own index.
+        for row_id, point in database.execute("SELECT id, point FROM points"):
+            name = pickle.loads(point).payload.get("file_name")
+            if name in books:
+                found[row_id] = name
+        missing = books - set(found.values())
+        if missing:
+            raise SystemExit(f"Refusing to build: not in the index: {', '.join(sorted(missing))}")
+        database.executemany("DELETE FROM points WHERE id = ?", [(row_id,) for row_id in found])
+        database.commit()
+        # Without this, the deleted text would still be readable in the file.
+        database.execute("VACUUM")
+        return database.execute("SELECT COUNT(*) FROM points").fetchone()[0]
+
+
 def build_index_folder(target: Path) -> None:
-    """Copy the active collection only, leaving out other index versions."""
+    """Copy the active collection only, without the excluded books."""
     shutil.rmtree(target, ignore_errors=True)
     collection = _collection_name()
     meta = json.loads((QDRANT_PATH / "meta.json").read_text(encoding="utf-8"))
@@ -68,10 +92,14 @@ def build_index_folder(target: Path) -> None:
     storage = Path("collection") / collection / "storage.sqlite"
     (target / "qdrant" / storage).parent.mkdir(parents=True)
     shutil.copyfile(QDRANT_PATH / storage, target / "qdrant" / storage)
+    count = remove_books(target / "qdrant" / storage, EXCLUDED_BOOKS)
     (target / "qdrant" / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
-    manifest = _manifest_path()
+    manifest = json.loads(_manifest_path().read_text(encoding="utf-8"))
+    manifest["point_count"] = count
     (target / "manifests").mkdir()
-    shutil.copyfile(manifest, target / "manifests" / manifest.name)
+    (target / "manifests" / _manifest_path().name).write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8"
+    )
 
 
 def main() -> None:

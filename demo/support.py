@@ -1,12 +1,17 @@
 """Visitor limits and source rendering for the demo, free of Gradio imports."""
 
 import html
+import re
 import threading
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
-from src.llm.langchain_llm import display_source_name
+from src.llm.langchain_llm import (
+    cited_source_indices,
+    display_source_name,
+    split_sources_footer,
+)
 
 # "ok" only means that search found strong evidence: the model may still reply that
 # it can't answer. So no status may claim that the question was answered.
@@ -71,14 +76,31 @@ def describe_status(result: dict) -> str:
     return status
 
 
-def render_sources(chunks: list[dict]) -> str:
-    """Render passages as HTML, numbered like the answer's ``[SOURCE n]`` markers."""
-    blocks = []
+def book_list(sources: Iterable[str]) -> str:
+    """List each book once as Markdown, sorted by title without its article."""
+    names = {display_source_name(source) for source in sources if source}
+    ordered = sorted(names, key=lambda name: re.sub(r"^(the|an?) ", "", name.lower()))
+    return "\n".join(f"- {name}" for name in ordered)
+
+
+def render_sources(chunks: list[dict], answer: str) -> str:
+    """Render the passages ``answer`` cites, then the others in a closed section.
+
+    Every passage keeps the number of its ``[SOURCE n]`` marker in the answer.
+    """
+    cited = cited_source_indices(split_sources_footer(answer), chunks)
+    used, unused = [], []
     for number, chunk in enumerate(chunks, start=1):
         name = display_source_name(chunk.get("source", "")) or "Unknown book"
-        blocks.append(
+        block = (
             f"<details><summary>[SOURCE {number}] {html.escape(name)}</summary>"
             f"<p style='white-space: pre-wrap'>{html.escape(str(chunk.get('text', '')))}</p>"
             "</details>"
         )
-    return "\n".join(blocks)
+        (used if number in cited else unused).append(block)
+    if unused:
+        used.append(
+            f"<details><summary>Also retrieved, not cited ({len(unused)})</summary>"
+            f"<div style='margin-left: 1em'>{''.join(unused)}</div></details>"
+        )
+    return "\n".join(used)
