@@ -92,7 +92,7 @@ model can download, then set it back to `true`.
 
 ```bash
 python -m scripts.ingest --path data/gutenqa_chunks.parquet
-python -m scripts.ask "Where did Phileas Fogg live?"
+python -m scripts.ask "What did Alice find behind the low curtain in the hall?"
 ```
 
 To serve the API (stop other processes first, since only one can open the local index):
@@ -100,7 +100,7 @@ To serve the API (stop other processes first, since only one can open the local 
 ```bash
 python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000 --workers 1
 curl -X POST http://localhost:8000/query -H "Content-Type: application/json" \
-  -d '{"question":"Where did Phileas Fogg live?"}'
+  -d '{"question":"What did Alice find behind the low curtain in the hall?"}'
 ```
 
 `POST /query` returns `answer`, `route`, `grounded`, `citations`, `index_version`,
@@ -110,7 +110,7 @@ In Windows `cmd`, put the request on one line and escape the JSON quotes. The
 `Invoke-RestMethod` commands in [docs/running.md](./docs/running.md) only work in PowerShell.
 
 ```bat
-curl -X POST http://127.0.0.1:8000/query -H "Content-Type: application/json" -d "{\"question\": \"Where did Phileas Fogg live?\"}"
+curl -X POST http://127.0.0.1:8000/query -H "Content-Type: application/json" -d "{\"question\": \"What did Alice find behind the low curtain in the hall?\"}"
 ```
 
 To run with Docker instead:
@@ -120,6 +120,28 @@ docker compose up -d qdrant
 EMBEDDING_LOCAL_FILES_ONLY=false docker compose run --rm ingest
 docker compose up -d api
 ```
+
+## Web demo
+
+[demo/app.py](./demo/app.py) is a small Gradio page over the same pipeline, made for a free
+Hugging Face ZeroGPU Space. It needs its own environment, because Gradio's dependencies
+conflict with the API's:
+
+```bash
+python -m venv .venv-demo && source .venv-demo/bin/activate
+pip install gradio==5.50.0 -r demo/requirements.txt
+python -m demo.app
+```
+
+Stop the API first, since only one process can open the local index. The demo allows 10
+questions an hour per visitor and 30 in total (`DEMO_QUESTIONS_PER_VISITOR` and
+`DEMO_QUESTIONS_TOTAL`), and always turns Langfuse off.
+
+To publish it, `python -m demo.build_space` (in the main environment) writes two folders
+without uploading anything. Upload `.cache/space/index` as a Hugging Face dataset and
+`.cache/space/app` as the Space. Then set `INDEX_REPO` as a Space variable and
+`GROQ_API_KEY` as a Space secret. `.env` is never copied, and the build stops if a file in
+the app folder looks like it contains a key.
 
 ## Vector storage
 
