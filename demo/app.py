@@ -21,11 +21,21 @@ import truststore  # noqa: E402
 from huggingface_hub import snapshot_download  # noqa: E402
 from sentence_transformers import SentenceTransformer  # noqa: E402
 
-from demo.support import QuestionLimits, describe_status, render_sources, visitor_id  # noqa: E402
+from demo.support import (  # noqa: E402
+    QuestionLimits,
+    book_list,
+    describe_status,
+    render_sources,
+    visitor_id,
+)
 from src.config import PROJECT_ROOT, get_embed_model, settings  # noqa: E402
 from src.graph.build_graph import build_graph  # noqa: E402
 from src.graph.nodes import _get_retriever  # noqa: E402
-from src.indexing.build_index import index_is_ready  # noqa: E402
+from src.indexing.build_index import (  # noqa: E402
+    index_is_ready,
+    load_corpus_nodes,
+    load_existing_index,
+)
 from src.llm.langchain_llm import _call_within  # noqa: E402
 from src.resilience import DeadlineExceeded, RequestContext, request_scope  # noqa: E402
 
@@ -52,6 +62,8 @@ if not index_is_ready():
         os.environ["INDEX_REPO"], repo_type="dataset", local_dir=PROJECT_ROOT / ".cache"
     )
 _get_retriever(TENANT, ROLES).retrieve("warm up")
+# Read from the index itself, so the page lists exactly what can be searched.
+BOOKS = {node.metadata.get("file_name", "") for node in load_corpus_nodes(load_existing_index())}
 graph = build_graph()
 
 _gpu_model = (
@@ -115,14 +127,15 @@ def ask(question: str, request: gr.Request) -> tuple[str, str, str]:
         # The type only: a message could hold request details.
         logger.error("Question failed: %s", type(exc).__name__)
         return "", "Something went wrong. Please try again later.", ""
-    sources = render_sources(result.get("retrieved_chunks") or [])
-    return result.get("answer", ""), describe_status(result), sources
+    answer = result.get("answer", "")
+    sources = render_sources(result.get("retrieved_chunks") or [], answer)
+    return answer, describe_status(result), sources
 
 
-with gr.Blocks(title="Ask 100 classic books", analytics_enabled=False) as demo:
+with gr.Blocks(title="Ask classic books", analytics_enabled=False) as demo:
     gr.Markdown(
-        "# Ask 100 classic books\n"
-        "Answers come only from passages of 100 Project Gutenberg books, with citations. "
+        "# Ask classic books\n"
+        f"Answers come only from passages of {len(BOOKS)} Project Gutenberg books, with citations. "
         "Questions are sent to Groq to write the answer, so don't enter personal information. "
         "[Source code](https://github.com/NicolaDiSalvatore/agentic-RAG-system)"
     )
@@ -132,6 +145,8 @@ with gr.Blocks(title="Ask 100 classic books", analytics_enabled=False) as demo:
     answer = gr.Textbox(label="Answer", lines=6, interactive=False, show_copy_button=True)
     sources = gr.HTML(label="Passages")
     gr.Examples(EXAMPLES, inputs=box)
+    with gr.Accordion("Which books can I ask about?", open=False):
+        gr.Markdown("Questions about a specific event or detail work best.\n\n" + book_list(BOOKS))
     # One event, hidden from the public API, so scripts get no ready-made endpoint.
     gr.on(
         [button.click, box.submit], ask, inputs=box, outputs=[answer, status, sources],

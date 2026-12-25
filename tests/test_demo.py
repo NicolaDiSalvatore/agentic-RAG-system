@@ -1,9 +1,21 @@
 """Tests for the demo's limits, rendering and packaging. Gradio is not needed."""
 
+import pickle
+import sqlite3
+from contextlib import closing
+from types import SimpleNamespace
+
 import pytest
 
 from demo import build_space
-from demo.support import STATUS, QuestionLimits, describe_status, render_sources, visitor_id
+from demo.support import (
+    STATUS,
+    QuestionLimits,
+    book_list,
+    describe_status,
+    render_sources,
+    visitor_id,
+)
 
 
 def test_limits_apply_per_visitor_and_in_total_then_expire():
@@ -35,10 +47,43 @@ def test_status_never_claims_an_answer():
 
 def test_sources_are_escaped_and_numbered():
     page = render_sources(
-        [{"source": "A_-_B", "text": "<script>x</script>"}, {"source": "", "text": "y"}]
+        [{"source": "A_-_B", "text": "<script>x</script>"}, {"source": "", "text": "y"}],
+        "Both [SOURCE 1] [SOURCE 2].",
     )
+    assert "not cited" not in page
     assert "<script>" not in page and "&lt;script&gt;" in page
     assert page.index("[SOURCE 1]") < page.index("[SOURCE 2] Unknown book")
+
+
+def test_cited_sources_come_first_and_keep_their_numbers():
+    chunks = [{"source": name, "text": name} for name in ("One", "Two", "Three")]
+    page = render_sources(chunks, "It was a door [SOURCE 3].")
+    order = ["[SOURCE 3]", "not cited (2)", "[SOURCE 1]", "[SOURCE 2]"]
+    assert [page.index(text) for text in order] == sorted(page.index(text) for text in order)
+    # Numbers in an answer's footer are not citations.
+    uncited = render_sources(chunks, "I can't answer that.\n\nSources:\n[1] One")
+    assert uncited.index("not cited (3)") < uncited.index("[SOURCE 1]")
+    assert render_sources([], "") == ""
+
+
+def test_book_list_has_each_book_once_sorted_by_title():
+    names = ["The_Prince_-_N", "Emma_-_Jane_Austen", "A_Tale_-_D", "Emma_-_Jane_Austen", ""]
+    assert book_list(names) == "- Emma - Jane Austen\n- The Prince - N\n- A Tale - D"
+
+
+def test_removed_books_leave_no_text_in_the_index(tmp_path):
+    path = tmp_path / "storage.sqlite"
+    with closing(sqlite3.connect(path)) as database:
+        database.execute("CREATE TABLE points (id TEXT PRIMARY KEY, point BLOB)")
+        for number, book in enumerate(["Keep", "Drop", "Drop"]):
+            payload = {"file_name": book, "text": f"text of {book}"}
+            row = (str(number), pickle.dumps(SimpleNamespace(payload=payload)))
+            database.execute("INSERT INTO points VALUES (?, ?)", row)
+        database.commit()
+    assert build_space.remove_books(path, {"Drop"}) == 1
+    assert b"text of Keep" in path.read_bytes() and b"text of Drop" not in path.read_bytes()
+    with pytest.raises(SystemExit, match="Drop"):
+        build_space.remove_books(path, {"Drop"})
 
 
 @pytest.fixture
