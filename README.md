@@ -4,6 +4,9 @@ Question answering over the GutenQA dataset (36,917 passages from Gutenberg book
 Every answer comes from retrieved passages and carries checked citations. Built with
 LlamaIndex, LangChain, LangGraph, FastAPI and Qdrant.
 
+**[Try the live demo](https://huggingface.co/spaces/NicolaDiSalvatore/ask-classic-books)**: ask questions about 99 classic books.
+The first visit after a quiet spell can take a minute or more to load.
+
 
 ## Architecture
 
@@ -123,8 +126,8 @@ docker compose up -d api
 
 ## Web demo
 
-[demo/app.py](./demo/app.py) is a small Gradio page over the same pipeline, made for a free
-Hugging Face ZeroGPU Space. It needs its own environment, because Gradio's dependencies
+[demo/app.py](./demo/app.py) is a small Gradio page over the same pipeline, running on a free
+[Hugging Face ZeroGPU Space](https://huggingface.co/spaces/NicolaDiSalvatore/ask-classic-books). It needs its own environment, because Gradio's dependencies
 conflict with the API's:
 
 ```bash
