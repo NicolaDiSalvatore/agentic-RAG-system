@@ -4,6 +4,7 @@ Individual node functions for the LangGraph agentic RAG graph.
 
 
 
+from .evidence import passages_relevant
 from .fallbacks import extractive_answer
 from .state import GraphState
 from src.llm.langchain_llm import (
@@ -12,6 +13,7 @@ from src.llm.langchain_llm import (
     generate_partial_answer,
     strip_invalid_markers,
 )
+from src.llm.injection_check import remove_instructions
 from src.indexing.retriever import build_hybrid_retriever, build_reranker
 from src.indexing.build_index import load_existing_index, load_corpus_nodes
 from src.config import settings
@@ -237,7 +239,10 @@ def retrieve_node(state: GraphState) -> dict:
         top_dense = getattr(hits[0], "top_dense_score", None) if hits else None
         if top_dense is not None:
             metrics.TOP_DENSE_SCORE.observe(top_dense)
-        evidence.append({"query": query, "top_dense_score": top_dense})
+        item = {"query": query, "top_dense_score": top_dense}
+        if hits and getattr(hits[0], "dense_failed", False):
+            item["dense_failed"] = True
+        evidence.append(item)
         pools.append((query, _rerank(hits, query)))
 
     seen = set()
@@ -299,16 +304,25 @@ def retrieve_node(state: GraphState) -> dict:
                     chunk["query"] = query
                     chunks.append(chunk)
 
-    return {"retrieved_chunks": chunks, "evidence": evidence}
+    return {
+        "retrieved_chunks": chunks,
+        "evidence": evidence,
+        "dense_failed": any("dense_failed" in item for item in evidence),
+    }
 
 
 def grade_node(state: GraphState) -> dict:
     """Judge each query's coverage from retrieval evidence, with no LLM call.
 
     A query is covered when its best cosine similarity reaches a threshold
-    calibrated on this corpus. Fused and BM25 scores cannot make this decision:
-    RRF scores depend only on ranks, and BM25 scores off-topic queries as highly
-    as real ones. A missing score fails closed as not covered.
+    calibrated on this corpus and the passages about to be shown are relevant to
+    it. Fused and BM25 scores cannot make this decision: RRF scores depend only on
+    ranks, and BM25 scores off-topic queries as highly as real ones. A missing
+    score fails closed as not covered, unless vector search was down: the
+    passages then decide alone.
+
+    When no query has relevant passages the evidence is rejected, so the answer
+    never depends on the model noticing that the passages are off topic.
     """
     question = state["question"]
     retry_count = state.get("retry_count", 0) + 1
@@ -322,11 +336,18 @@ def grade_node(state: GraphState) -> dict:
             ],
         }
 
+    evidence = state.get("evidence") or [{"query": question}]
+    texts = [chunk.get("text", "") for chunk in state["retrieved_chunks"]]
+    relevant = {item["query"]: passages_relevant(item["query"], texts) for item in evidence}
+
     def covered(item: dict) -> bool:
+        if not relevant[item["query"]]:
+            return False
+        if item.get("dense_failed"):
+            return True
         score = item.get("top_dense_score")
         return score is not None and score >= settings.evidence_min_dense_score
 
-    evidence = state.get("evidence") or [{"query": question}]
     # Every sub-question must be covered: a well-covered half of a comparison
     # must not hide that the other half has no support.
     grade_details = [
@@ -334,6 +355,7 @@ def grade_node(state: GraphState) -> dict:
     ]
     return {
         "context_sufficient": all(item["covered"] for item in grade_details),
+        "evidence_rejected": not any(relevant.values()),
         "retry_count": retry_count,
         "grade_details": grade_details,
     }
@@ -341,11 +363,26 @@ def grade_node(state: GraphState) -> dict:
 
 def generate_node(state: GraphState) -> dict:
     chunks = state.get("retrieved_chunks", [])
+    degraded = "bm25_only" if state.get("dense_failed") else None
+    if degraded:
+        metrics.FALLBACKS.labels(kind=degraded).inc()
+    rejected = bool(chunks and state.get("evidence_rejected"))
+    if rejected:
+        metrics.EVIDENCE_REJECTED.inc()
+        # Off-topic passages must not be listed as if they supported the reply.
+        return _refuse(degraded) | {"retrieved_chunks": []}
     if not chunks:
-        return _finish(
-            "I don't have enough context to answer that question.", [], "refused", None
-        )
+        return _refuse(degraded)
+    changed = {}
     try:
+        if settings.injection_check:
+            checked = remove_instructions(chunks)
+            if checked != chunks:
+                # Citations and the caller must see the passages the model was given.
+                chunks = checked
+                changed = {"retrieved_chunks": chunks}
+            if not chunks:
+                return _refuse(degraded) | changed
         if state.get("context_sufficient"):
             answer = generate_answer(state["question"], chunks, plain_text=True)
             status = "ok"
@@ -367,8 +404,15 @@ def generate_node(state: GraphState) -> dict:
         # still gets a cited answer rather than an error.
         logger.warning("Serving an extractive answer: %s", exc.reason)
         metrics.FALLBACKS.labels(kind=f"extractive_{exc.reason}").inc()
-        return _finish(extractive_answer(chunks), chunks, "extractive", "extractive")
-    return _finish(answer, chunks, status, None)
+        return _finish(extractive_answer(chunks), chunks, "extractive", "extractive") | changed
+    return _finish(answer, chunks, status, degraded) | changed
+
+
+def _refuse(fallback: str | None) -> dict:
+    """Decline to answer without asking a model."""
+    return _finish(
+        "I don't have enough context to answer that question.", [], "refused", fallback
+    )
 
 
 def _finish(answer: str, chunks: list[dict], status: str, fallback: str | None) -> dict:

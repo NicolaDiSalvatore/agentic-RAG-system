@@ -23,6 +23,15 @@ TOP_DENSE_SCORE = Histogram(
     "Best cosine similarity per retrieved query.",
     buckets=(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0),
 )
+DENSE_FAILURES = Counter(
+    "rag_dense_search_failures_total", "Vector searches replaced by BM25 alone.", ["reason"]
+)
+EVIDENCE_REJECTED = Counter(
+    "rag_evidence_rejected_total", "Queries refused because no passage was relevant."
+)
+INJECTIONS_REMOVED = Counter(
+    "rag_injected_paragraphs_removed_total", "Paragraphs deleted by the injection check."
+)
 LLM_CALLS = Counter(
     "rag_llm_calls_total", "Provider attempts.", ["provider", "model", "role", "status"]
 )

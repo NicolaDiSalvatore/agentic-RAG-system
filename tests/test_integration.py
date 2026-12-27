@@ -8,6 +8,8 @@ while the service could not answer at all, because nothing exercised this path.
 import hashlib
 import math
 import re
+import threading
+import time
 from unittest.mock import MagicMock
 
 import httpx
@@ -16,13 +18,15 @@ import pytest
 from fastapi.testclient import TestClient
 from llama_index.core.embeddings import BaseEmbedding
 from pydantic import PrivateAttr
+from qdrant_client.http.exceptions import ResponseHandlingException
 
 import src.api.main as api
 from src import quota
 from src.config import settings
-from src.graph import nodes
+from src.graph import evidence, nodes
 from src.indexing import build_index as index_module
 from src.indexing.build_index import build_index, close_index
+from src.indexing.retriever import FusedHit
 from src.llm import langchain_llm as llm
 from src.llm.langchain_llm import LLMTarget
 
@@ -111,12 +115,14 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(index_module, "EMBED_CACHE_ROOT", cache / "corpus_embeddings")
     monkeypatch.setattr(index_module, "MANIFEST_ROOT", cache / "manifests")
     monkeypatch.setattr(index_module, "get_embed_model", BagOfWordsEmbedding)
+    monkeypatch.setattr(evidence, "get_embed_model", BagOfWordsEmbedding)
     monkeypatch.setattr(settings, "qdrant_url", "")
     monkeypatch.setattr(settings, "qdrant_collection", "test_corpus")
     monkeypatch.setattr(settings, "index_version", "v1")
     monkeypatch.setattr(settings, "embedding_model", "test-embedding")
     monkeypatch.setattr(settings, "enable_reranker", False)
     monkeypatch.setattr(settings, "evidence_min_dense_score", 0.2)
+    monkeypatch.setattr(settings, "evidence_min_passage_score", 0.2)
     monkeypatch.setattr(llm, "llm_targets", lambda: [LLMTarget("groq", "test")])
     monkeypatch.setattr(llm.time, "sleep", lambda seconds: None)
     yield tmp_path
@@ -347,3 +353,63 @@ def test_metrics_report_the_query_without_its_text(corpus, monkeypatch):
     assert 'rag_answer_status_total{status="ok"}' in response.text
     assert "rag_retrieval_top_dense_score_bucket" in response.text
     assert "Phileas" not in response.text
+
+
+@pytest.mark.parametrize("fault", ["timeout", "hang"])
+def test_a_failing_qdrant_still_gets_an_answer_from_bm25(corpus, monkeypatch, fault):
+    # Regression: one vector search error failed the whole request.
+    retriever = nodes._get_retriever("tenant-demo", ["public"])
+    released = threading.Event()
+
+    def fail(query):
+        if fault == "timeout":
+            raise ResponseHandlingException(httpx.ReadTimeout("slow"))
+        released.wait(30)
+
+    monkeypatch.setattr(retriever, "_dense", MagicMock(retrieve=fail))
+    monkeypatch.setattr(settings, "dense_timeout_seconds", 0.2)
+    scripted = ScriptedLLM()
+    _use_llm(monkeypatch, scripted)
+
+    started = time.monotonic()
+    response = _query("Where did Phileas Fogg live?")
+    elapsed = time.monotonic() - started
+    released.set()
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["answer_status"] == "ok"
+    assert body["fallback"] == "bm25_only"
+    assert body["grounded"] is True
+    assert scripted.decompositions == 0  # A missing score must not cost an LLM call.
+    assert elapsed < 10
+
+
+def test_no_answer_is_a_503_when_qdrant_fails_and_bm25_finds_nothing(corpus, monkeypatch):
+    retriever = nodes._get_retriever("tenant-demo", ["public"])
+    error = ResponseHandlingException(httpx.ReadTimeout("slow"))
+    monkeypatch.setattr(retriever, "_dense", MagicMock(retrieve=MagicMock(side_effect=error)))
+    _use_llm(monkeypatch, ScriptedLLM())
+    assert _query("Zxqv wvut?").status_code == 503
+
+
+def test_unrelated_passages_are_refused_without_asking_the_model(corpus, monkeypatch):
+    retriever = nodes._get_retriever("tenant-demo", ["public"])
+    nemo = [
+        FusedHit(node=hit.node, score=9.0, top_dense_score=0.95)
+        for hit in retriever.retrieve("Captain Nemo commanded the submarine Nautilus")
+        if "Nemo" in hit.node.get_content()
+    ]
+    assert nemo
+    monkeypatch.setattr(nodes, "_get_retriever", lambda *_: MagicMock(retrieve=lambda query: nemo))
+    scripted = ScriptedLLM(answer="A confident wrong answer [SOURCE 1].")
+    _use_llm(monkeypatch, scripted)
+    monkeypatch.setattr(
+        nodes, "decompose_node", lambda state: {"sub_questions": [state["question"]]}
+    )
+
+    body = _query("Where did Phileas Fogg live?").json()
+
+    assert body["answer_status"] == "refused"
+    assert body["citations"] == []
+    assert scripted.contexts == []

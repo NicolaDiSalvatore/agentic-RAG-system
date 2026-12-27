@@ -77,6 +77,12 @@ def make_state(**overrides):
 
 
 @pytest.fixture(autouse=True)
+def _relevant_passages(monkeypatch):
+    """Skip the relevance check, whose embedding model means nothing for stub text."""
+    monkeypatch.setattr("src.graph.nodes.passages_relevant", lambda question, texts: True)
+
+
+@pytest.fixture(autouse=True)
 def _reset_reranker():
     """Keep ``src.graph.nodes._reranker`` None unless a test sets it.
 
@@ -392,6 +398,53 @@ def test_grade_node_missing_score_fails_closed():
         make_state(retrieved_chunks=[{"text": "ctx"}], evidence=_evidence(None))
     )
     assert result["context_sufficient"] is False
+
+
+def test_grade_node_uses_the_passages_when_vector_search_was_down(monkeypatch):
+    evidence = [{"query": "q0", "top_dense_score": None, "dense_failed": True}]
+    state = make_state(retrieved_chunks=[{"text": "ctx"}], evidence=evidence)
+    assert grade_node(state)["context_sufficient"] is True
+    monkeypatch.setattr("src.graph.nodes.passages_relevant", lambda question, texts: False)
+    assert grade_node(state)["context_sufficient"] is False
+
+
+def test_grade_node_rejects_irrelevant_passages_despite_a_high_dense_score(monkeypatch):
+    monkeypatch.setattr("src.graph.nodes.passages_relevant", lambda question, texts: False)
+    result = grade_node(
+        make_state(retrieved_chunks=[{"text": "ctx"}], evidence=_evidence(0.95, 0.95))
+    )
+    assert result["context_sufficient"] is False
+    assert result["evidence_rejected"] is True
+
+
+def test_grade_node_keeps_evidence_that_is_relevant_to_one_subquestion(monkeypatch):
+    monkeypatch.setattr("src.graph.nodes.passages_relevant", lambda question, texts: question == "q0")
+    result = grade_node(
+        make_state(retrieved_chunks=[{"text": "ctx"}], evidence=_evidence(0.95, 0.95))
+    )
+    assert result["evidence_rejected"] is False
+    assert [item["covered"] for item in result["grade_details"]] == [True, False]
+
+
+def test_generate_node_refuses_rejected_evidence_without_an_llm_call():
+    state = make_state(retrieved_chunks=[{"text": "ctx", "source": "s"}], evidence_rejected=True)
+    with patch("src.graph.nodes.generate_partial_answer") as partial, patch(
+        "src.graph.nodes.generate_answer"
+    ) as full:
+        result = generate_node(state)
+    partial.assert_not_called()
+    full.assert_not_called()
+    assert result["answer_status"] == "refused"
+    assert result["retrieved_chunks"] == []
+    assert "Sources:" not in result["answer"]
+
+
+def test_generate_node_reports_when_only_bm25_answered():
+    state = make_state(
+        retrieved_chunks=[{"text": "ctx", "source": "s"}], context_sufficient=True, dense_failed=True
+    )
+    with patch("src.graph.nodes.generate_answer", return_value="Answer"):
+        assert generate_node(state)["fallback"] == "bm25_only"
 
 
 def test_grade_node_increments_existing_retry_count():
