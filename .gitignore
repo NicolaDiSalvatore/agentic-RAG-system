@@ -5,6 +5,7 @@ Users
 *.txt
 *.md
 !README.md
+!docs/books.md
 !docs/running.md
 !demo/README.md
 !demo/requirements.txt

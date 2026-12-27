@@ -4,7 +4,7 @@ LLMs can give confident answers with no evidence behind them, so this system ans
 questions over a large document collection using only retrieved passages, with citations
 you can check.
 
-**[Try the live demo](https://huggingface.co/spaces/NicolaDiSalvatore/ask-classic-books)**: ask questions about 99 classic books.
+**[Try the live demo](https://huggingface.co/spaces/NicolaDiSalvatore/ask-classic-books)**: ask questions about [99 classic books](./docs/books.md).
 The first visit after a quiet spell can take a minute or more to load.
 
 - **Cited answers:** checks citations against the retrieved passages and reports the result in a `grounded` field
