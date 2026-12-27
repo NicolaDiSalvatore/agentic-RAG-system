@@ -1,11 +1,21 @@
 # Agentic RAG System
 
-Question answering over the GutenQA dataset (36,917 passages from Gutenberg books).
-Every answer comes from retrieved passages and carries checked citations. Built with
-LlamaIndex, LangChain, LangGraph, FastAPI and Qdrant.
+LLMs can give confident answers with no evidence behind them, so this system answers
+questions over a large document collection using only retrieved passages, with citations
+you can check.
 
 **[Try the live demo](https://huggingface.co/spaces/NicolaDiSalvatore/ask-classic-books)**: ask questions about 99 classic books.
 The first visit after a quiet spell can take a minute or more to load.
+
+- **Cited answers:** checks citations against the retrieved passages and reports the result in a `grounded` field
+- **Evidence grading:** scores the evidence before answering. Weak evidence leads to a retry or a partial answer that names the gaps, and finding no permitted passage leads to a refusal
+- **Adaptive routing:** uses one LLM call for simple questions and splits complex ones into sub-questions.
+- **Measured retrieval:** combines BM25 ranking (correct passage in the top 3 for 68.3% of 300 test questions) with dense vector scoring, and a CI gate catches BM25 regressions
+- **Resilience and cost control:** has fallback models, circuit breakers and a daily token budget, and quotes passages directly if no LLM is available
+- **Production-style serving:** includes a FastAPI service, Docker setup, Prometheus metrics, optional Langfuse tracing and a live demo
+
+The test corpus is the GutenQA dataset (36,917 passages from Gutenberg books). Built with
+LlamaIndex, LangChain, LangGraph, FastAPI and Qdrant.
 
 ![A question about Alice in Wonderland gets an answer with its source, and the source passage is opened](./assets/demo.gif)
 

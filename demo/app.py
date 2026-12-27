@@ -132,10 +132,25 @@ def ask(question: str, request: gr.Request) -> tuple[str, str, str]:
     return answer, describe_status(result), sources
 
 
-with gr.Blocks(title="Ask classic books", analytics_enabled=False) as demo:
+# Opens the book list when the book count in the introduction is clicked. Without this
+# script the link would only scroll to the closed list.
+OPEN_BOOKS_JS = """
+() => document.addEventListener("click", (event) => {
+    if (!event.target.closest('a[href$="#books"]')) return;
+    event.preventDefault();
+    const list = document.getElementById("books");
+    const toggle = list.querySelector("button.label-wrap");
+    if (!toggle.classList.contains("open")) toggle.click();
+    // Wait for the list to expand, or the page is still too short to scroll to it.
+    setTimeout(() => list.scrollIntoView({behavior: "smooth", block: "start"}), 100);
+})
+"""
+
+with gr.Blocks(title="Ask classic books", analytics_enabled=False, js=OPEN_BOOKS_JS) as demo:
     gr.Markdown(
         "# Ask classic books\n"
-        f"Answers come only from passages of {len(BOOKS)} Project Gutenberg books, with citations. "
+        f"Answers come only from passages of [{len(BOOKS)} Project Gutenberg books](#books), "
+        "with citations. "
         "Questions are sent to Groq to write the answer, so don't enter personal information. "
         "[Source code](https://github.com/NicolaDiSalvatore/agentic-RAG-system)"
     )
@@ -145,7 +160,7 @@ with gr.Blocks(title="Ask classic books", analytics_enabled=False) as demo:
     answer = gr.Textbox(label="Answer", lines=6, interactive=False, show_copy_button=True)
     sources = gr.HTML(label="Passages")
     gr.Examples(EXAMPLES, inputs=box)
-    with gr.Accordion("Which books can I ask about?", open=False):
+    with gr.Accordion("Which books can I ask about?", open=False, elem_id="books"):
         gr.Markdown("Questions about a specific event or detail work best.\n\n" + book_list(BOOKS))
     # One event, hidden from the public API, so scripts get no ready-made endpoint.
     gr.on(
