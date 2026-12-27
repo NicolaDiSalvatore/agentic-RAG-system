@@ -100,9 +100,31 @@ class Settings(BaseSettings):
     # covers 99% of 300 corpus questions and 5% of 40 off-topic ones. It detects
     # off-topic questions; it does not show that the right passage was retrieved.
     evidence_min_dense_score: float = 0.40
+    # The passages shown to the model must also be about the question: their best
+    # cosine similarity and the share of the question's words they contain must both
+    # reach the first two. A similarity that reaches the third is enough alone, because
+    # a book can answer in other words. Measured with scripts/calibrate_checks.py on
+    # 1000 questions, 98.1% of sets holding the labelled passage pass, and 1.6% of sets
+    # from another book.
+    evidence_min_passage_score: float = 0.30
+    evidence_min_word_overlap: float = 0.40
+    evidence_strong_passage_score: float = 0.50
     # Cited sentences must share this share of their content words with the
-    # chunks they cite, or they count as unsupported.
-    citation_min_support: float = 0.2
+    # chunks they cite, or they count as unsupported. At 0.4, 94% of labelled answers
+    # pass against their own passage and 3% against another from the same book (at
+    # 0.2, 22% did). It finds wrong citations; it cannot find one wrong fact.
+    citation_min_support: float = 0.4
+
+    # Ask a second model to find and delete instructions hidden in the passages, before
+    # the answer is written. Off by default: it adds one LLM call per question, paid from
+    # the same daily budget. Turn it on when documents come from people you don't trust.
+    # If the check can't be made, the answer quotes passages instead of using the model.
+    injection_check: bool = False
+    injection_check_model: str = "groq:openai/gpt-oss-20b"
+
+    # Vector search may take this long, including embedding the question. After that
+    # the request continues on BM25 alone.
+    dense_timeout_seconds: float = 8.0
 
     warmup_on_startup: bool = True
     metrics_enabled: bool = True

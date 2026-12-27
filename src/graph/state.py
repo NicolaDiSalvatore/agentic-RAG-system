@@ -20,5 +20,7 @@ class GraphState(TypedDict):
     grounded: bool
     evidence: list[dict]
     escalated: bool
+    dense_failed: bool
+    evidence_rejected: bool
     answer_status: str
     fallback: str | None

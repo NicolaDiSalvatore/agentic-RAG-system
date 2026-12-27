@@ -5,9 +5,11 @@ from __future__ import annotations
 import contextvars
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from concurrent.futures import Future
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from typing import Any
 
 import httpx
 
@@ -22,6 +24,10 @@ class LLMUnavailable(RuntimeError):
     def __init__(self, reason: str, message: str | None = None) -> None:
         super().__init__(message or "The language model is temporarily unavailable.")
         self.reason = reason
+
+
+class RetrievalUnavailable(RuntimeError):
+    """Vector search failed and keyword search found nothing to use instead."""
 
 
 @dataclass
@@ -80,6 +86,27 @@ def ensure_deadline() -> None:
     context = current_context()
     if context is not None and context.expired():
         raise DeadlineExceeded("The request deadline passed.")
+
+
+def call_within(seconds: float, call: Callable[[], Any]) -> Any:
+    """Run ``call``, raising ``TimeoutError`` once ``seconds`` have passed.
+
+    httpx limits each network phase separately, so a call can outlast its timeout
+    by connecting slowly or by receiving its response in small pieces. Python
+    cannot stop a blocked thread, so a late call is abandoned: its result, and any
+    LLM tokens it used, are ignored. The thread is a daemon so it cannot delay exit.
+    """
+    future: Future = Future()
+    context = contextvars.copy_context()  # Keeps the request and its trace active.
+
+    def work() -> None:
+        try:
+            future.set_result(context.run(call))
+        except BaseException as exc:  # noqa: BLE001 - re-raised in the caller
+            future.set_exception(exc)
+
+    threading.Thread(target=work, name="rag-timed-call", daemon=True).start()
+    return future.result(timeout=seconds)
 
 
 RATE_LIMITED = "rate_limited"

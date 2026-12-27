@@ -35,8 +35,12 @@ from src.indexing.build_index import (  # noqa: E402
     load_corpus_nodes,
     load_existing_index,
 )
-from src.llm.langchain_llm import _call_within  # noqa: E402
-from src.resilience import DeadlineExceeded, RequestContext, request_scope  # noqa: E402
+from src.resilience import (  # noqa: E402
+    DeadlineExceeded,
+    RequestContext,
+    call_within,
+    request_scope,
+)
 
 logger = logging.getLogger("rag.demo")
 
@@ -86,7 +90,7 @@ def _use_gpu_for_queries() -> None:
 
     def embed(query: str) -> list[float]:
         try:
-            return _call_within(GPU_WAIT_SECONDS, lambda: embed_on_gpu(query))
+            return call_within(GPU_WAIT_SECONDS, lambda: embed_on_gpu(query))
         except Exception as exc:
             logger.warning("Embedding on the CPU: %s", type(exc).__name__)
             return embed_on_cpu(query)

@@ -1,0 +1,429 @@
+{
+ "seed": 7,
+ "checked": 101,
+ "filter": "labelled passage among the 3 passages shown to the model",
+ "test": [
+  {
+   "question": "How did Dr. Lanyon's appearance change when Mr. Utterson visited him?",
+   "answer": "When Mr. Utterson visited Dr. Lanyon, he noticed that the rosy man had grown pale, his flesh had fallen away, he was visibly balder and older, but what struck Utterson the most was a look in the eye and quality of manner that seemed to testify to some deep-seated terror of the mind.",
+   "book": "The_Strange_Case_of_Dr._Jekyll_and_Mr._Hyde_-_Robert_Louis_Stevenson",
+   "chunk_id": 34
+  },
+  {
+   "question": "What specific items did Boxtel observe in the new story that indicated the pursuits of a tulip-monomaniac?",
+   "answer": "Boxtel observed bundles of labels, cupboards, drawers with compartments, wire guards for the cupboards, and tulips in pots, all indicative of a tulip-monomaniac's pursuits.",
+   "book": "The_Black_Tulip_-_Alexandre_Dumas",
+   "chunk_id": 54
+  },
+  {
+   "question": "What precious item did Menelaus present to Telemachus as a gift?",
+   "answer": "Menelaus presented Telemachus with a mixing bowl of pure silver, inlaid with gold, made by Vulcan.",
+   "book": "The_Odyssey_-_Homer",
+   "chunk_id": 216
+  },
+  {
+   "question": "What metaphor does the narrator use to describe the bond between himself and Queequeg while they are working on the dead whale?",
+   "answer": "The narrator compares the bond between himself and Queequeg to an \"elongated Siamese ligature.\"",
+   "book": "Moby_Dick_Or_The_Whale_-_Herman_Melville",
+   "chunk_id": 295
+  },
+  {
+   "question": "What animals did Zarathustra encounter while reflecting on his wisdom and pride?",
+   "answer": "Zarathustra encountered an eagle with a serpent coiled around its neck.",
+   "book": "Thus_Spake_Zarathustra_-_Friedrich_Wilhelm_Nietzsche",
+   "chunk_id": 33
+  },
+  {
+   "question": "Why did Captain Dalgetty feel conflicted about attending mass with the regiment?",
+   "answer": "He believed that the mass was an act of \"blinded papistry and utter idolatry,\".",
+   "book": "A_Legend_Of_Montrose_-_Sir_Walter_Scott",
+   "chunk_id": 33
+  },
+  {
+   "question": "Why does Socrates believe that the students of dialectic are filled with lawlessness?",
+   "answer": "Socrates believes that the students of dialectic are filled with lawlessness because he thinks they have been introduced to a great evil through dialectic.",
+   "book": "The_Republic_-_Plato",
+   "chunk_id": 450
+  },
+  {
+   "question": "What did Rosa propose to Cornelius as a solution to prevent their potential separation?",
+   "answer": "Rosa proposed to Cornelius that he teach her to read and write to prevent their separation.",
+   "book": "The_Black_Tulip_-_Alexandre_Dumas",
+   "chunk_id": 141
+  },
+  {
+   "question": "Why did the Bishop of D—— refuse any gendarmes and decide to set out alone to Chastelar?",
+   "answer": "The Bishop of D—— refused any gendarmes and decided to set out alone to Chastelar because he believed that having an escort would only expose the gendarmes to danger without serving any purpose.",
+   "book": "Les_Miserables_-_Victor_Hugo",
+   "chunk_id": 32
+  },
+  {
+   "question": "What does the man with moustaches suggest as a way to prevent future conflagrations?",
+   "answer": "The man with moustaches suggests that being pitiless and punishing transgressions immediately is the only way to prevent future conflagrations.",
+   "book": "Heart_of_Darkness_-_Joseph_Conrad",
+   "chunk_id": 28
+  },
+  {
+   "question": "What rumors were circulating about the General's family affairs at the hotel?",
+   "answer": "Rumors were circulating that the General's mother had arrived from Russia to forbid his marriage with Mlle. de Cominges, threaten to disinherit him, and had lost all her money at roulette to prevent leaving him an inheritance.",
+   "book": "The_Gambler_-_Fyodor_Dostoyevsky",
+   "chunk_id": 166
+  },
+  {
+   "question": "Why did Tristram find himself in a melancholy mood during the journey back to Harwich?",
+   "answer": "Tristram found himself in a melancholy mood during the journey back to Harwich because he was reflecting on the difficulties of disguising himself as a private gentleman and his companion as a lackey, which contrasted with his anticipation of reuniting with Sophia.",
+   "book": "The_Blue_Pavilions_-_Arthur_Thomas_Quiller_Couch",
+   "chunk_id": 122
+  },
+  {
+   "question": "What does the seafarer express about his impending journey as he sees his ship approaching the harbor?",
+   "answer": "The seafarer expresses eagerness and readiness to embark on his journey, comparing it to transitioning from one dream to another, and ultimately, to becoming a part of the vast sea.",
+   "book": "The_Prophet_-_Kahlil_Gibran",
+   "chunk_id": 1
+  },
+  {
+   "question": "In the future described by the Time Traveller, what significant changes have occurred in terms of diseases and social structure?",
+   "answer": "In the future, diseases have been eradicated, and there is no evidence of contagious diseases. Socially, mankind lives in splendid shelters, is gloriously clothed, and is not engaged in toil, with the absence of struggle, commerce, and population growth.",
+   "book": "The_Time_Machine_-_H._G._Wells",
+   "chunk_id": 30
+  },
+  {
+   "question": "How did Raoul, also known as Bragelonne, react upon hearing the mention of Mlle. de la Valliere's name?",
+   "answer": "Raoul, upon hearing the mention of Mlle. de la Valliere's name, turned suddenly pale, indicating a strong emotional reaction to the remark.",
+   "book": "Ten_Years_Later_-_Alexandre_Dumas",
+   "chunk_id": 56
+  },
+  {
+   "question": "Why did Becky initially intend to find Tom and tell him about Alfred pouring ink on the spelling-book?",
+   "answer": "Becky initially intended to find Tom and tell him about Alfred pouring ink on the spelling-book because she thought Tom would be thankful and their troubles would be healed.",
+   "book": "The_Adventures_of_Tom_Sawyer_-_Mark_Twain",
+   "chunk_id": 134
+  },
+  {
+   "question": "Why were the Winged Monkeys unable to fulfill Dorothy's request to fly her to Kansas?",
+   "answer": "The Winged Monkeys explained that they could not carry Dorothy to Kansas because they belonged only to their country and were unable to leave it.",
+   "book": "The_Wonderful_Wizard_of_Oz_-_L._Frank_Baum",
+   "chunk_id": 110
+  },
+  {
+   "question": "What was St. John's response when Mary mentioned Rosamond Oliver during breakfast?",
+   "answer": "St. John's response was, \"Unchanged and unchangeable.\"",
+   "book": "Jane_Eyre_-_Charlotte_Bronte",
+   "chunk_id": 510
+  },
+  {
+   "question": "How did Eeyore manage to put the balloon into the pot?",
+   "answer": "Eeyore picked the balloon up with his teeth and placed it carefully in the pot.",
+   "book": "Winnie_the_Pooh_-_A._A._Milne",
+   "chunk_id": 45
+  },
+  {
+   "question": "How did the judge address the accused when questioning him about his presence in the Prison de la Santé?",
+   "answer": "The judge addressed the accused in a conciliatory tone.",
+   "book": "The_Extraordinary_Adventures_of_Arsene_Lupin_-_Maurice_Leblanc",
+   "chunk_id": 52
+  },
+  {
+   "question": "What gemstone was set in the ring that Arsène Lupin was wearing on his forefinger?",
+   "answer": "The ring that Arsène Lupin was wearing on his forefinger had a magnificent ruby set in it.",
+   "book": "The_Extraordinary_Adventures_of_Arsene_Lupin_-_Maurice_Leblanc",
+   "chunk_id": 184
+  },
+  {
+   "question": "Who were the leaders that accompanied the Duke Valentino to Sinigalia?",
+   "answer": "Vitellozzo, Pagolo, and the Duke di Gravina were the leaders that accompanied the Duke Valentino to Sinigalia.",
+   "book": "The_Prince_-_Niccolo_Machiavelli",
+   "chunk_id": 105
+  },
+  {
+   "question": "What did the character destroy in the secret press in his library?",
+   "answer": "The character destroyed Basil Hallward’s coat and bag in the secret press in his library.",
+   "book": "The_Picture_of_Dorian_Gray_-_Oscar_Wilde",
+   "chunk_id": 212
+  },
+  {
+   "question": "What opera did the couple choose for their benefit performance as part of their wedding celebration?",
+   "answer": "They chose \"Die Stumme von Portici\" for their benefit performance.",
+   "book": "My_Life_Volume_1_-_Richard_Wagner",
+   "chunk_id": 160
+  },
+  {
+   "question": "Who was the young Dominican professor that taught physics and chemistry?",
+   "answer": "The young Dominican professor was Padre Millon.",
+   "book": "The_Reign_of_Greed_-_Jose_Rizal",
+   "chunk_id": 117
+  },
+  {
+   "question": "How did the hotel landlord justify the high price of the sumptuous suite allocated to the Grandmother?",
+   "answer": "The hotel landlord justified the high price of the suite by explaining that it had been previously occupied by a Grand Duchess, which was used as a reason for raising the price.",
+   "book": "The_Gambler_-_Fyodor_Dostoyevsky",
+   "chunk_id": 84
+  },
+  {
+   "question": "What hobby did Mr. Porrott seem to engage in?",
+   "answer": "Mr. Porrott seemed to engage in throwing large vegetables over the wall.",
+   "book": "The_Murder_of_Roger_Ackroyd_-_Agatha_Christie",
+   "chunk_id": 16
+  },
+  {
+   "question": "Why did Queequeg use the harpoon as a razor?",
+   "answer": "Queequeg used the harpoon as a razor because of the fine steel and sharp edges of its head, making it suitable for shaving.",
+   "book": "Moby_Dick_Or_The_Whale_-_Herman_Melville",
+   "chunk_id": 25
+  },
+  {
+   "question": "Why did Pierre intervene in the game between Cochrane and Hurley?",
+   "answer": "Pierre intervened in the game between Cochrane and Hurley because he believed Hurley was not just gambling for money but playing for Cochrane's eternal soul.",
+   "book": "Riders_Of_The_Silences_-_Max_Brand",
+   "chunk_id": 32
+  },
+  {
+   "question": "According to Porfiry Petrovitch, what trait can deceive even the sharpest calculation in a man's temperament?",
+   "answer": "Porfiry Petrovitch mentions that a man's temperament, despite all calculations, can deceive, especially when it comes to the criminal's temperament.",
+   "book": "Crime_and_Punishment_-_Fyodor_Dostoyevsky",
+   "chunk_id": 396
+  },
+  {
+   "question": "Who does Small believe has the right to the treasure mentioned?",
+   "answer": "Small believes that only three men in the Andaman convict-barracks and himself have the right to the treasure.",
+   "book": "The_Sign_of_the_Four_-_Arthur_Conan_Doyle",
+   "chunk_id": 128
+  },
+  {
+   "question": "What does Simoun ask the Chinese to do with the boxes of rifles that arrived that evening?",
+   "answer": "Simoun asks the Chinese to keep the boxes of rifles in his warehouse as there isn't enough space in his house for all of them.",
+   "book": "The_Reign_of_Greed_-_Jose_Rizal",
+   "chunk_id": 156
+  },
+  {
+   "question": "What topics were being discussed in the heated conversation between Ben-Zayb and Padre Camorra?",
+   "answer": "They were discussing magnetism, spiritualism, magic, and the like.",
+   "book": "The_Reign_of_Greed_-_Jose_Rizal",
+   "chunk_id": 159
+  },
+  {
+   "question": "Why did Dr. Mortimer hesitate to call in Mr. Holmes for the case?",
+   "answer": "Dr. Mortimer hesitated to call in Mr. Holmes for the case because he believed there was a realm, possibly supernatural, in which even the most experienced detectives would be helpless.",
+   "book": "The_Hound_of_the_Baskervilles_-_Arthur_Conan_Doyle",
+   "chunk_id": 20
+  },
+  {
+   "question": "Who was the Governor of New York during the inauguration of the Lethal Chamber?",
+   "answer": "The Governor of New York during the inauguration of the Lethal Chamber was addressing the crowd, and he declared the Lethal Chamber open.",
+   "book": "The_King_in_Yellow_-_Robert_W._Chambers",
+   "chunk_id": 4
+  },
+  {
+   "question": "What two gifts were believed to be attached to unlucky infants born towards the small hours on a Friday night, according to the nurse and sage women in the neighborhood?",
+   "answer": "The two gifts believed to be attached to unlucky infants born towards the small hours on a Friday night were the ability to see ghosts and spirits.",
+   "book": "David_Copperfield_-_Charles_Dickens",
+   "chunk_id": 0
+  },
+  {
+   "question": "How did the color of the rainbow lilies vary depending on the altitude where they grew?",
+   "answer": "The color of the rainbow lilies changed with altitude, with yellow hues in valleys, reds in plains, purples on hills and mountain slopes, and blue at higher altitudes.",
+   "book": "A_Crystal_Age_-_W_H_Hudson",
+   "chunk_id": 120
+  },
+  {
+   "question": "Who intervened to stop the rebellion incited by the Poggio family in Lucca?",
+   "answer": "Stefano di Poggio, a peaceable old man, intervened and compelled the rebels to lay down their arms, offering to mediate with Castruccio on their behalf.",
+   "book": "The_Prince_-_Niccolo_Machiavelli",
+   "chunk_id": 118
+  },
+  {
+   "question": "What did Gryphus suspect had happened to Jacob?",
+   "answer": "Gryphus suspected that Jacob had run away with Rosa.",
+   "book": "The_Black_Tulip_-_Alexandre_Dumas",
+   "chunk_id": 204
+  },
+  {
+   "question": "What did the friar-administrator tell Cabesang Tales when the rent reached two hundred pesos?",
+   "answer": "The friar-administrator told him that if he could not pay, someone else would be assigned to cultivate the land.",
+   "book": "The_Reign_of_Greed_-_Jose_Rizal",
+   "chunk_id": 33
+  },
+  {
+   "question": "What event is Mr. Bloom referring to when he mentions \"Poor Dignam\"?",
+   "answer": "Mr. Bloom is referring to Dignam's funeral.",
+   "book": "Ulysses_-_James_Joyce",
+   "chunk_id": 84
+  },
+  {
+   "question": "Why did Mr. Woodhouse oppose the idea of using both rooms for dancing?",
+   "answer": "Mr. Woodhouse opposed using both rooms for dancing due to concerns about health, particularly the risk of catching a cold from the draughts between the rooms.",
+   "book": "Emma_-_Jane_Austen",
+   "chunk_id": 248
+  },
+  {
+   "question": "What powers does an individual give up to be regulated by laws made by society according to the passage?",
+   "answer": "An individual gives up the power of doing whatever they think is necessary for self-preservation and the power of punishing, which they now entrust to the executive power of the society.",
+   "book": "Second_Treatise_of_Government_-_John_Locke",
+   "chunk_id": 86
+  },
+  {
+   "question": "What song did Aunt Julia sing at the gathering, impressing the attendees with her performance?",
+   "answer": "Aunt Julia sang the song \"Arrayed for the Bridal.\"",
+   "book": "Dubliners_-_James_Joyce",
+   "chunk_id": 182
+  },
+  {
+   "question": "How did the crew signal to Long John Silver that they wanted to confront him about a serious matter?",
+   "answer": "The crew tipped Long John Silver the black spot in full council, as their duty, indicating a serious issue that needed to be addressed.",
+   "book": "Treasure_Island_-_Robert_Louis_Stevenson",
+   "chunk_id": 192
+  },
+  {
+   "question": "Where did Ulysses go to beg for poison for his arrows?",
+   "answer": "Ulysses went to Ephyra to beg poison for his arrows from Ilus, son of Mermerus.",
+   "book": "The_Odyssey_-_Homer",
+   "chunk_id": 15
+  },
+  {
+   "question": "How did the Casino police disguise themselves to monitor the activities in the Casino?",
+   "answer": "The Casino police stationed around the Casino disguised themselves in ordinary clothing and mingled with the spectators to prevent easy recognition.",
+   "book": "The_Gambler_-_Fyodor_Dostoyevsky",
+   "chunk_id": 94
+  },
+  {
+   "question": "What title does the younger gentleman, who offers the soldier good quarters for the night, hold?",
+   "answer": "The younger gentleman is the Earl of Menteith.",
+   "book": "A_Legend_Of_Montrose_-_Sir_Walter_Scott",
+   "chunk_id": 27
+  },
+  {
+   "question": "Where did the officer mentioned by Rakitin serve before turning up again due to hearing that Grushenka had saved money?",
+   "answer": "The officer served in the customs in Siberia, somewhere on the Chinese frontier.",
+   "book": "The_Brothers_Karamazov_-_Fyodor_Dostoyevsky",
+   "chunk_id": 477
+  },
+  {
+   "question": "What role did Manicamp play in the selection of the young girls presented to Monsieur and the Prince de Conde?",
+   "answer": "Manicamp was involved in the selection of the young girls presented to Monsieur and the Prince de Conde, contributing to the display that aimed to dazzle those present.",
+   "book": "Ten_Years_Later_-_Alexandre_Dumas",
+   "chunk_id": 116
+  }
+ ],
+ "dev": [
+  {
+   "question": "How did Long John Silver react upon realizing that the tallow-faced man was Black Dog?",
+   "answer": "Long John Silver was initially indifferent to the man's identity but became concerned about his unpaid bill and ordered his men to catch him, showing a shift in his demeanor.",
+   "book": "Treasure_Island_-_Robert_Louis_Stevenson",
+   "chunk_id": 50
+  },
+  {
+   "question": "How does Captain Jemmy react to his daughter's plea to bring Tristram back?",
+   "answer": "Captain Jemmy initially shows reluctance and disbelief but ultimately displays tenderness and care towards his daughter, agreeing to fetch Tristram back.",
+   "book": "The_Blue_Pavilions_-_Arthur_Thomas_Quiller_Couch",
+   "chunk_id": 88
+  },
+  {
+   "question": "Who is the woman in the photograph that Poirot shows to Hastings?",
+   "answer": "The woman in the photograph is Madame Beroldy, who was known as Madame Daubreuil in the past.",
+   "book": "The_Murder_on_the_Links_-_Agatha_Christie",
+   "chunk_id": 130
+  },
+  {
+   "question": "What were the various explanations given by spectators regarding the origin of the scarlet letter on Reverend Dimmesdale's chest?",
+   "answer": "Spectators provided different explanations for the scarlet letter on Reverend Dimmesdale's chest, including self-inflicted penance, necromancy by Roger Chillingworth, and the manifestation of remorse gnawing from within.",
+   "book": "The_Scarlet_Letter_-_Nathaniel_Hawthorne",
+   "chunk_id": 194
+  },
+  {
+   "question": "Who was the master of the vessel named Sally Lloyd?",
+   "answer": "Captain Auld was the master of the vessel Sally Lloyd.",
+   "book": "Narrative_of_the_Life_of_Frederick_Douglass,_an_American_Slave_-_Frederick_Douglass",
+   "chunk_id": 19
+  },
+  {
+   "question": "What specific questions troubled Stephen as he sat in his bench during the catechism lesson?",
+   "answer": "Stephen pondered questions such as the obligation of a man who stole money in his youth, the validity of baptism with mineral water, and the nature of Jesus Christ's presence in consecrated bread and wine.",
+   "book": "A_Portrait_of_the_Artist_as_a_Young_Man_-_James_Joyce",
+   "chunk_id": 108
+  },
+  {
+   "question": "How did the spectators in New York react to the departure of the Abraham Lincoln on its expedition?",
+   "answer": "The quay of Brooklyn and the surrounding area were crowded with spectators who cheered, waved handkerchiefs, and saluted the Abraham Lincoln as it sailed off, with thousands giving it a final cheer as it passed along the coast.",
+   "book": "Twenty_Thousand_Leagues_under_the_Sea_-_Jules_Verne",
+   "chunk_id": 18
+  },
+  {
+   "question": "How did Jo react to Fred's comment about her owing him one after winning the game?",
+   "answer": "Jo reacted with a clever stroke, winning the game and indirectly addressing Fred's comment by leaving Kate's ball untouched.",
+   "book": "Little_Women_-_Louisa_May_Alcott",
+   "chunk_id": 150
+  },
+  {
+   "question": "How many brooches did Miss Pole have fixed on her cap?",
+   "answer": "Miss Pole had two brooches fixed on her cap.",
+   "book": "Cranford_-_Elizabeth_Cleghorn_Gaskell",
+   "chunk_id": 96
+  },
+  {
+   "question": "What does Hooker consider as the foundation for the obligation to mutual love among men?",
+   "answer": "Hooker considers the equality of men by nature as the foundation for the obligation to mutual love among men.",
+   "book": "Second_Treatise_of_Government_-_John_Locke",
+   "chunk_id": 4
+  },
+  {
+   "question": "How did Pierre outwit Diaz in the gunfight?",
+   "answer": "Pierre outwitted Diaz by breaking his fall with his left hand, causing Diaz's bullets to miss him, and then shooting Diaz while he was off balance, ultimately killing him.",
+   "book": "Riders_Of_The_Silences_-_Max_Brand",
+   "chunk_id": 34
+  },
+  {
+   "question": "What role did Stephen play in the Whitsuntide play?",
+   "answer": "Stephen played the role of a farcical pedagogue in the Whitsuntide play.",
+   "book": "A_Portrait_of_the_Artist_as_a_Young_Man_-_James_Joyce",
+   "chunk_id": 72
+  },
+  {
+   "question": "What was Roly-Poly barking at in Mr. Porter's garden?",
+   "answer": "Roly-Poly was barking at a big green bug.",
+   "book": "Daddy_takes_us_to_the_Garden_-_Howard_R._Garis",
+   "chunk_id": 55
+  },
+  {
+   "question": "What characteristics of the stick led Watson to conclude that Dr. Mortimer is likely a country practitioner who travels on foot?",
+   "answer": "The stick's worn-down thick-iron ferrule and the fact that it had been knocked about led Watson to believe that Dr. Mortimer is a country practitioner who travels on foot.",
+   "book": "The_Hound_of_the_Baskervilles_-_Arthur_Conan_Doyle",
+   "chunk_id": 0
+  },
+  {
+   "question": "What method did Braith use to create an exit from the cellar?",
+   "answer": "Braith lifted the barred cover of a man-hole above the cellar to create an exit.",
+   "book": "The_King_in_Yellow_-_Robert_W._Chambers",
+   "chunk_id": 160
+  },
+  {
+   "question": "What unusual behavior does Raskolnikov observe from the old woman when he strikes her with the axe in his dream?",
+   "answer": "Raskolnikov observes that the old woman does not stir when he strikes her with the axe; instead, she is bent double, shaking with noiseless laughter, doing her utmost that he should not hear it.",
+   "book": "Crime_and_Punishment_-_Fyodor_Dostoyevsky",
+   "chunk_id": 323
+  },
+  {
+   "question": "What did the girls name the hill where they played pilgrims?",
+   "answer": "The girls named the hill where they played pilgrims \"the Delectable Mountain.\"",
+   "book": "Little_Women_-_Louisa_May_Alcott",
+   "chunk_id": 170
+  },
+  {
+   "question": "What is the reason the girl, Demoiselle Alisande la Carteloise, gives for not having any letters or documents to prove her trustworthiness?",
+   "answer": "She believes that her own words should suffice as proof of her trustworthiness, as she questions the need for additional documentation.",
+   "book": "A_Connecticut_Yankee_in_King_Arthur's_Court_-_Mark_Twain",
+   "chunk_id": 63
+  },
+  {
+   "question": "Why did De Guiche tear his beautiful costume of Autumn in pieces and scatter the artificial attributes of his assumed divinity?",
+   "answer": "De Guiche tore his beautiful costume of Autumn in pieces and scattered the artificial attributes of his assumed divinity because he was wounded mortally by overhearing something that pierced his heart.",
+   "book": "Ten_Years_Later_-_Alexandre_Dumas",
+   "chunk_id": 344
+  },
+  {
+   "question": "How did Stapleton acquire the savage hound that he used in his scheme?",
+   "answer": "Stapleton bought the savage hound from Ross and Mangles, dealers in Fulham Road, London, and brought it down by the North Devon line, carefully walking a great distance over the moor to avoid attracting attention.",
+   "book": "The_Hound_of_the_Baskervilles_-_Arthur_Conan_Doyle",
+   "chunk_id": 188
+  }
+ ]
+}

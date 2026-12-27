@@ -1,12 +1,18 @@
 """Hybrid retrieval + reranking, built from LlamaIndex components.
 """
 
+import logging
 from pathlib import Path
+
+import httpx
 from llama_index.core import VectorStoreIndex
 from llama_index.core.schema import BaseNode, NodeWithScore, QueryBundle
 from llama_index.core.vector_stores import MetadataFilter, MetadataFilters
 from llama_index.retrievers.bm25 import BM25Retriever
+from qdrant_client.http.exceptions import ApiException
 from src.config import settings
+from src.observability import metrics
+from src.resilience import RetrievalUnavailable, breaker_for, call_within
 from llama_index.core.postprocessor import SentenceTransformerRerank
 
 
@@ -16,6 +22,13 @@ PROJECT_ROOT = Path(__file__).parents[2]
 # so one retriever's first hit cannot outweigh agreement between both retrievers.
 RRF_K = 60
 
+# How Qdrant being slow, unreachable or broken shows up. Anything else is a bug and
+# must not be hidden behind a degraded answer.
+_DENSE_ERRORS = (ApiException, httpx.HTTPError, ConnectionError, TimeoutError)
+_DENSE_FAILURE_THRESHOLD = 2
+
+logger = logging.getLogger("rag.retrieval")
+
 
 class FusedHit(NodeWithScore):
     """A ranked hit whose ``score`` orders results but cannot judge the evidence.
@@ -23,10 +36,12 @@ class FusedHit(NodeWithScore):
     ``score`` is a BM25 or RRF score. RRF scores depend only on ranks, and BM25
     scores off-topic queries about as highly as real ones. ``top_dense_score``
     carries the best cosine similarity seen for the query, which is the signal
-    that can judge the evidence.
+    that can judge the evidence. ``dense_failed`` tells a missing score apart from
+    vector search being down.
     """
 
     top_dense_score: float | None = None
+    dense_failed: bool = False
 
 
 class HybridRetriever:
@@ -57,16 +72,31 @@ class HybridRetriever:
 
         Returns:
             The ranked hits. A query matching no BM25 term falls through to
-            fusion, which then contains only the dense results.
+            fusion, which then contains only the dense results. When vector
+            search fails, BM25 alone answers and every hit says so.
+
+        Raises:
+            RetrievalUnavailable: When vector search fails and BM25 finds nothing.
         """
-        dense_hits = list(self._dense.retrieve(query))
+        found = self._dense_hits(query)
+        dense_failed = found is None
+        dense_hits = found or []
         # BM25 pads its results with zero-score documents when few terms match.
         sparse_hits = [hit for hit in self._sparse.retrieve(query) if (hit.score or 0.0) > 0.0]
+
+        if dense_failed and not sparse_hits:
+            # An empty result would tell the user that no book mentions this.
+            raise RetrievalUnavailable("Vector search failed and BM25 found nothing.")
 
         top_dense = max((hit.score for hit in dense_hits if hit.score is not None), default=None)
         if (ranking or self._ranking) == "bm25" and sparse_hits:
             return [
-                FusedHit(node=hit.node, score=hit.score, top_dense_score=top_dense)
+                FusedHit(
+                    node=hit.node,
+                    score=hit.score,
+                    top_dense_score=top_dense,
+                    dense_failed=dense_failed,
+                )
                 for hit in sparse_hits[: self._top_k]
             ]
 
@@ -78,9 +108,38 @@ class HybridRetriever:
 
         ranked = sorted(fused.values(), key=lambda item: item[0], reverse=True)
         return [
-            FusedHit(node=node, score=score, top_dense_score=top_dense)
+            FusedHit(
+                node=node, score=score, top_dense_score=top_dense, dense_failed=dense_failed
+            )
             for score, node in ranked[: self._top_k]
         ]
+
+    def _dense_hits(self, query: str) -> list[NodeWithScore] | None:
+        """Run vector search, or return ``None`` when Qdrant cannot answer in time.
+
+        The breaker stops a hanging Qdrant from costing every sub-question and
+        retry its full timeout, which would spend the whole request.
+        """
+        breaker = breaker_for(
+            "qdrant", "dense", _DENSE_FAILURE_THRESHOLD, settings.breaker_reset_seconds
+        )
+        if not breaker.allow():
+            metrics.DENSE_FAILURES.labels(reason="breaker_open").inc()
+            return None
+        try:
+            hits = call_within(
+                settings.dense_timeout_seconds, lambda: list(self._dense.retrieve(query))
+            )
+        except Exception as exc:
+            breaker.record_failure()
+            if not isinstance(exc, _DENSE_ERRORS):
+                raise
+            logger.warning("Vector search failed, using BM25 only: %s", type(exc).__name__)
+            reason = "timeout" if isinstance(exc, TimeoutError) else "error"
+            metrics.DENSE_FAILURES.labels(reason=reason).inc()
+            return None
+        breaker.record_success()
+        return hits
 
 
 def build_bm25_retriever(nodes: list[BaseNode]) -> BM25Retriever:

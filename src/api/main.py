@@ -130,7 +130,7 @@ class QueryResponse(BaseModel):
     grounded: bool
     citations: list[Citation]
     index_version: str
-    # ok | partial (evidence looked weak) | extractive (no LLM) | refused (no evidence)
+    # ok | partial (evidence looked weak) | extractive (no LLM) | refused (no relevant evidence)
     answer_status: str
     # The degraded path that produced the answer, or null.
     fallback: str | None = None
