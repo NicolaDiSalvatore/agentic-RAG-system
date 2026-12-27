@@ -1,0 +1,104 @@
+# Books in the live demo
+
+The [live demo](https://huggingface.co/spaces/NicolaDiSalvatore/ask-classic-books) answers questions about these 99 books.
+Questions about a specific event or detail work best.
+
+- The Adventures of Ferdinand Count Fathom - T. Smollett
+- Adventures of Huckleberry Finn - Mark Twain
+- The Adventures of Roderick Random - T. Smollett
+- The Adventures of Sherlock Holmes - Arthur Conan Doyle
+- The Adventures of Tom Sawyer - Mark Twain
+- Alice's Adventures in Wonderland - Lewis Carroll
+- Anna Karenina - Leo Tolstoy
+- Anne of Green Gables - L. M. Montgomery
+- Around the World in Eighty Days - Jules Verne
+- Beyond Good and Evil - Friedrich Wilhelm Nietzsche
+- The Black Tulip - Alexandre Dumas
+- The Blue Castle - L. M. Montgomery
+- The Blue Pavilions - Arthur Thomas Quiller Couch
+- The Brothers Karamazov - Fyodor Dostoyevsky
+- The Call of the Wild - Jack London
+- Carmilla - Joseph Sheridan Le Fanu
+- A Christmas Carol - Charles Dickens
+- The Confessions of St. Augustine - Bishop of Hippo Saint Augustine
+- A Connecticut Yankee in King Arthur's Court - Mark Twain
+- The Count of Monte Cristo - Alexandre Dumas
+- Cranford - Elizabeth Cleghorn Gaskell
+- Crime and Punishment - Fyodor Dostoyevsky
+- A Crystal Age - W H Hudson
+- Daddy takes us to the Garden - Howard R. Garis
+- David Copperfield - Charles Dickens
+- Dracula - Bram Stoker
+- Dubliners - James Joyce
+- Emma - Jane Austen
+- The Enchanted April - Elizabeth Von Arnim
+- The Extraordinary Adventures of Arsene Lupin - Maurice Leblanc
+- Frankenstein Or The Modern Prometheus - Mary Wollstonecraft Shelley
+- The Gambler - Fyodor Dostoyevsky
+- Great Expectations - Charles Dickens
+- The Great Gatsby - F. Scott Fitzgerald
+- Grimms' Fairy Tales - Grimm Brothers
+- Gulliver's Travels into Several Remote Nations of the World - Jonathan Swift
+- Heart of Darkness - Joseph Conrad
+- The Hound of the Baskervilles - Arthur Conan Doyle
+- Incidents in the Life of a Slave Girl - Harriet A. Jacobs
+- Jane Eyre - Charlotte Bronte
+- The King in Yellow - Robert W. Chambers
+- A Legend Of Montrose - Sir Walter Scott
+- Les Miserables - Victor Hugo
+- The Life and Adventures of Robinson Crusoe - Daniel Defoe
+- Little Women - Louisa May Alcott
+- Louise de la Valliere - Alexandre Dumas
+- Madame Bovary - Gustave Flaubert
+- The Man in the Iron Mask - Alexandre Dumas
+- Meditations - Emperor of Rome Marcus Aurelius
+- Middlemarch - George Eliot
+- Moby Dick Or The Whale - Herman Melville
+- The Murder of Roger Ackroyd - Agatha Christie
+- The Murder on the Links - Agatha Christie
+- My Life Volume 1 - Richard Wagner
+- Narrative of the Life of Frederick Douglass, an American Slave - Frederick Douglass
+- The Odyssey - Homer
+- Oliver Twist - Charles Dickens
+- Persuasion - Jane Austen
+- Peter Pan - J. M. Barrie
+- The Picture of Dorian Gray - Oscar Wilde
+- A Portrait of the Artist as a Young Man - James Joyce
+- Pride and Prejudice - Jane Austen
+- The Prince - Niccolo Machiavelli
+- The Prince and the Pauper - Mark Twain
+- The Problems of Philosophy - Bertrand Russell
+- The Prophet - Kahlil Gibran
+- The Reign of Greed - Jose Rizal
+- The Republic - Plato
+- Riders Of The Silences - Max Brand
+- A Room with a View - E. M. Forster
+- The Scarlet Letter - Nathaniel Hawthorne
+- Second Treatise of Government - John Locke
+- Sense and Sensibility - Jane Austen
+- The Sign of the Four - Arthur Conan Doyle
+- The Souls of Black Folk - W. E. B. Du Bois
+- The Strange Case of Dr. Jekyll and Mr. Hyde - Robert Louis Stevenson
+- A Study in Scarlet - Arthur Conan Doyle
+- The Sun Also Rises - Ernest Hemingway
+- A Tale of Two Cities - Charles Dickens
+- Ten Years Later - Alexandre Dumas
+- The Three Musketeers - Alexandre Dumas
+- Thus Spake Zarathustra - Friedrich Wilhelm Nietzsche
+- The Time Machine - H. G. Wells
+- Treasure Island - Robert Louis Stevenson
+- The Trial - Franz Kafka
+- The Turn of the Screw - Henry James
+- Twenty Thousand Leagues under the Sea - Jules Verne
+- Twenty Years After - Alexandre Dumas
+- Ulysses - James Joyce
+- Uncle Tom’s Cabin or Life among the Lowly - Harriet Beecher Stowe
+- The Vicomte de Bragelonne - Alexandre Dumas
+- Walden, and On The Duty Of Civil Disobedience - Henry David Thoreau
+- War and Peace - Leo Tolstoy
+- The War of the Worlds - H. G. Wells
+- Way Of The Lawless - Max Brand
+- White Nights and Other Stories - Fyodor Dostoyevsky
+- Winnie the Pooh - A. A. Milne
+- The Wonderful Wizard of Oz - L. Frank Baum
+- Wuthering Heights - Emily Bronte

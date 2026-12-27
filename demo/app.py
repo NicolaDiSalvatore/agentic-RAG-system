@@ -23,7 +23,6 @@ from sentence_transformers import SentenceTransformer  # noqa: E402
 
 from demo.support import (  # noqa: E402
     QuestionLimits,
-    book_list,
     describe_status,
     render_sources,
     visitor_id,
@@ -62,7 +61,7 @@ if not index_is_ready():
         os.environ["INDEX_REPO"], repo_type="dataset", local_dir=PROJECT_ROOT / ".cache"
     )
 _get_retriever(TENANT, ROLES).retrieve("warm up")
-# Read from the index itself, so the page lists exactly what can be searched.
+# Read from the index itself, so the page counts exactly what can be searched.
 BOOKS = {node.metadata.get("file_name", "") for node in load_corpus_nodes(load_existing_index())}
 graph = build_graph()
 
@@ -132,24 +131,12 @@ def ask(question: str, request: gr.Request) -> tuple[str, str, str]:
     return answer, describe_status(result), sources
 
 
-# Opens the book list when the book count in the introduction is clicked. Without this
-# script the link would only scroll to the closed list.
-OPEN_BOOKS_JS = """
-() => document.addEventListener("click", (event) => {
-    if (!event.target.closest('a[href$="#books"]')) return;
-    event.preventDefault();
-    const list = document.getElementById("books");
-    const toggle = list.querySelector("button.label-wrap");
-    if (!toggle.classList.contains("open")) toggle.click();
-    // Wait for the list to expand, or the page is still too short to scroll to it.
-    setTimeout(() => list.scrollIntoView({behavior: "smooth", block: "start"}), 100);
-})
-"""
+BOOKS_URL = "https://github.com/NicolaDiSalvatore/agentic-RAG-system/blob/main/docs/books.md"
 
-with gr.Blocks(title="Ask classic books", analytics_enabled=False, js=OPEN_BOOKS_JS) as demo:
+with gr.Blocks(title="Ask classic books", analytics_enabled=False) as demo:
     gr.Markdown(
         "# Ask classic books\n"
-        f"Answers come only from passages of [{len(BOOKS)} Project Gutenberg books](#books), "
+        f"Answers come only from passages of [{len(BOOKS)} Project Gutenberg books]({BOOKS_URL}), "
         "with citations. "
         "Questions are sent to Groq to write the answer, so don't enter personal information. "
         "[Source code](https://github.com/NicolaDiSalvatore/agentic-RAG-system)"
@@ -160,8 +147,6 @@ with gr.Blocks(title="Ask classic books", analytics_enabled=False, js=OPEN_BOOKS
     answer = gr.Textbox(label="Answer", lines=6, interactive=False, show_copy_button=True)
     sources = gr.HTML(label="Passages")
     gr.Examples(EXAMPLES, inputs=box)
-    with gr.Accordion("Which books can I ask about?", open=False, elem_id="books"):
-        gr.Markdown("Questions about a specific event or detail work best.\n\n" + book_list(BOOKS))
     # One event, hidden from the public API, so scripts get no ready-made endpoint.
     gr.on(
         [button.click, box.submit], ask, inputs=box, outputs=[answer, status, sources],

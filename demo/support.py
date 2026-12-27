@@ -1,11 +1,10 @@
 """Visitor limits and source rendering for the demo, free of Gradio imports."""
 
 import html
-import re
 import threading
 import time
 from collections import deque
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 
 from src.llm.langchain_llm import (
     cited_source_indices,
@@ -74,13 +73,6 @@ def describe_status(result: dict) -> str:
     elif kind == "ok" and not result.get("grounded"):
         status += " Not every citation passed the automatic check."
     return status
-
-
-def book_list(sources: Iterable[str]) -> str:
-    """List each book once as Markdown, sorted by title without its article."""
-    names = {display_source_name(source) for source in sources if source}
-    ordered = sorted(names, key=lambda name: re.sub(r"^(the|an?) ", "", name.lower()))
-    return "\n".join(f"- {name}" for name in ordered)
 
 
 def render_sources(chunks: list[dict], answer: str) -> str:

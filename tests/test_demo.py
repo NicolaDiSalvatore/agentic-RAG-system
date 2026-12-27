@@ -11,7 +11,6 @@ from demo import build_space
 from demo.support import (
     STATUS,
     QuestionLimits,
-    book_list,
     describe_status,
     render_sources,
     visitor_id,
@@ -64,11 +63,6 @@ def test_cited_sources_come_first_and_keep_their_numbers():
     uncited = render_sources(chunks, "I can't answer that.\n\nSources:\n[1] One")
     assert uncited.index("not cited (3)") < uncited.index("[SOURCE 1]")
     assert render_sources([], "") == ""
-
-
-def test_book_list_has_each_book_once_sorted_by_title():
-    names = ["The_Prince_-_N", "Emma_-_Jane_Austen", "A_Tale_-_D", "Emma_-_Jane_Austen", ""]
-    assert book_list(names) == "- Emma - Jane Austen\n- The Prince - N\n- A Tale - D"
 
 
 def test_removed_books_leave_no_text_in_the_index(tmp_path):
